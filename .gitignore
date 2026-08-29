@@ -1,0 +1,17 @@
+# General
+*.log
+*.raw
+*.sch~
+*.sym~
+
+# Simulation & Netlist temporary outputs
+*.atb
+*.data
+*.flags
+cace/results/
+netlist/schematic/*.spice
+netlist/layout/*.spice
+
+# OS & Editor generated files
+.DS_Store
+__pycache__/

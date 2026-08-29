@@ -1,0 +1,26 @@
+v {xschem version=3.4.5 file_version=1.2}
+G {}
+K {type=subcircuit
+format="X@name @INP @INN @CLK @DOUT @VDD @VSS ihp_sg13g2_ip__strongarm"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -60 -40 -60 40 {}
+L 4 -60 40 60 40 {}
+L 4 60 40 60 -40 {}
+L 4 60 -40 -60 -40 {}
+B 5 -65 -22.5 -55 -17.5 {name=INP dir=in}
+B 5 -65 17.5 -55 22.5 {name=INN dir=in}
+B 5 -22.5 40 -17.5 50 {name=CLK dir=in}
+B 5 55 -2.5 65 2.5 {name=DOUT dir=out}
+B 5 -2.5 -50 2.5 -40 {name=VDD dir=inout}
+B 5 -2.5 40 2.5 50 {name=VSS dir=inout}
+T {INP} -50 -23 0 0 0.2 0.2 {}
+T {INN} -50 17 0 0 0.2 0.2 {}
+T {CLK} -20 25 0 0 0.2 0.2 {}
+T {DOUT} 35 -3 0 0 0.2 0.2 {}
+T {VDD} -10 -35 0 0 0.2 0.2 {}
+T {VSS} -10 25 0 0 0.2 0.2 {}
+T {ihp_sg13g2_ip__strongarm} -50 -55 0 0 0.25 0.25 {}

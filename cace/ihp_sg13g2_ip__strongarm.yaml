@@ -1,0 +1,69 @@
+name: ihp_sg13g2_ip__strongarm
+description: "StrongARM latch comparator for IHP SG13G2"
+PDK: ihp-sg13g2
+
+authors:
+  - Catalin Lazar
+
+cace_format: 5.0
+
+pins:
+  VDD:
+    description: Positive supply voltage
+    type: power
+    direction: inout
+  VSS:
+    description: Ground supply
+    type: ground
+    direction: inout
+  CLK:
+    description: Clock input evaluation signal
+    type: signal
+    direction: input
+  INP:
+    description: Non-inverting analog input
+    type: signal
+    direction: input
+  INN:
+    description: Inverting analog input
+    type: signal
+    direction: input
+  DOUT:
+    description: Digital comparator output
+    type: signal
+    direction: output
+
+default_conditions:
+  vdd:
+    description: Core supply voltage
+    display: VDD
+    unit: V
+    typical: 1.2
+  vcm:
+    description: Input Common Mode Voltage
+    display: Vcm
+    unit: V
+    typical: 0.6
+  corner:
+    description: Process Corner
+    display: Corner
+    typical: tt
+  temperature:
+    description: Ambient temperature
+    display: Temp
+    unit: °C
+    typical: 27
+
+parameters:
+  t_dout_rise:
+    description: Clock-to-output propagation delay (rise)
+    display: Delay CLK->DOUT
+    unit: ps
+    spec:
+      maximum: 200
+    tool: ngspice
+    simulation:
+      template: tb_strongarm_delay.sch
+      format: ascii
+      variables:
+        - t_dout_rise

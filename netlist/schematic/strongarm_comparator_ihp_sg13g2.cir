@@ -1,0 +1,76 @@
+* IHP SG13G2 / SG13CMOS5L textbook StrongARM comparator
+* Nominal VDD = 1.2 V, L = 130 nm, NMOS input pair
+* Functional pins: INP INN CLK DOUT VDD VSS
+* Internal complementary node: OUTN; DOUT is buffered from OUTP.
+*
+* The model corner file is included with an explicit ngspice library
+* selection. The corner file includes the PSP model and wrapper subcircuits.
+.include cornerMOSlv.lib
+.lib cornerMOSlv.lib mos_tt
+
+.param VDDVAL=1.2
+.param LMIN=130n
+.param WTAIL=2.0u
+.param WIN=3.0u
+.param WN=4.0u
+.param WP=8.0u
+.param WBUF_N=4.0u
+.param WBUF_P=8.0u
+.param CLOAD=2f
+
+* Conventional single-tail StrongARM latch.
+* Reset/precharge: CLK=0 => OUTP and OUTN precharged to VDD.
+* Evaluate: CLK=1 => tail current discharges through MTAIL and input pair;
+* positive feedback regenerates the differential imbalance.
+.subckt strongarm INP INN CLK DOUT VDD VSS
+* Cross-coupled PMOS regenerative loads
+XMP1 OUTP OUTN VDD VDD sg13_lv_pmos w={WP} l={LMIN} ng=1 m=1
+XMP2 OUTN OUTP VDD VDD sg13_lv_pmos w={WP} l={LMIN} ng=1 m=1
+
+* Cross-coupled NMOS regenerative devices
+XMN1 OUTP OUTN TAIL VSS sg13_lv_nmos w={WN} l={LMIN} ng=1 m=1
+XMN2 OUTN OUTP TAIL VSS sg13_lv_nmos w={WN} l={LMIN} ng=1 m=1
+
+* Differential input pair
+XMINP OUTP INP NTAIL VSS sg13_lv_nmos w={WIN} l={LMIN} ng=1 m=1
+XMINN OUTN INN NTAIL VSS sg13_lv_nmos w={WIN} l={LMIN} ng=1 m=1
+
+* Tail evaluation transistor
+XTAIL NTAIL CLK VSS VSS sg13_lv_nmos w={WTAIL} l={LMIN} ng=1 m=1
+
+* Reset/precharge PMOS devices, active when CLK is low
+XPREP OUTP CLK VDD VDD sg13_lv_pmos w={WP} l={LMIN} ng=1 m=1
+XPREN OUTN CLK VDD VDD sg13_lv_pmos w={WP} l={LMIN} ng=1 m=1
+
+* Simple output buffer, preserving the OUTP decision polarity.
+* DOUT goes high when OUTP goes low; invert externally if opposite polarity is required.
+XBUF1 BUF CLK VDD VDD sg13_lv_pmos w={WBUF_P} l={LMIN} ng=1 m=1
+XBUF2 BUF CLK VSS VSS sg13_lv_nmos w={WBUF_N} l={LMIN} ng=1 m=1
+
+* CMOS inverter sensing OUTP. Its output is DOUT.
+XINV_P DOUT OUTP VDD VDD sg13_lv_pmos w={WBUF_P} l={LMIN} ng=1 m=1
+XINV_N DOUT OUTP VSS VSS sg13_lv_nmos w={WBUF_N} l={LMIN} ng=1 m=1
+
+.ends strongarm
+
+* Example testbench
+VDD VDD 0 {VDDVAL}
+VSS VSS 0 0
+VCLK CLK 0 PULSE(0 {VDDVAL} 5n 20p 20p 5n 10n)
+* INP > INN: OUTP tends low, hence DOUT tends high.
+VINP INP 0 PWL(0 0.600 4.9n 0.600 5.0n 0.605 20n 0.605)
+VINN INN 0 PWL(0 0.600 4.9n 0.600 5.0n 0.595 20n 0.595)
+
+XCOMP INP INN CLK DOUT VDD VSS strongarm
+CDOUT DOUT 0 {CLOAD}
+
+.options reltol=1e-4 abstol=1e-15 vntol=1e-6 method=gear
+.save v(INP) v(INN) v(CLK) v(OUTP) v(OUTN) v(DOUT)
+.tran 1p 30n 0 1p
+
+* Basic measurements at the first evaluation edge.
+.meas tran t_dout_rise trig v(CLK) val='VDDVAL/2' rise=1 \
++ targ v(DOUT) val='VDDVAL/2' rise=1
+.meas tran e_decision integ par('-V(VDD)*I(VDD)') from=5n to=10n
+
+.end
